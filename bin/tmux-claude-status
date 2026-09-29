@@ -1,0 +1,5 @@
+#!/usr/bin/env sh
+set -eu
+
+project_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+PYTHONPATH="$project_dir/src${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m tmux_claude_status "$@"

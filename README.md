@@ -1,0 +1,80 @@
+# tmux-claude-status
+
+Show the remaining Claude Code quota in your tmux status line:
+
+```text
+Claude 5h 75% left · 7d 40% left
+```
+
+Claude Code passes subscription rate limits to its status line command. This tool runs as that command,
+records the limits in a private cache, and renders them for tmux. It never reads your credentials.
+
+## Requirements
+
+- Python 3.9+
+- Claude Code signed in with a claude.ai Pro or Max subscription (or behind a gateway spend limit)
+- tmux 3.x
+
+## Install
+
+1. Record limits from Claude Code. In `~/.claude/settings.json`:
+
+   ```json
+   {
+     "statusLine": {
+       "type": "command",
+       "command": "/absolute/path/to/tmux-claude-status/bin/tmux-claude-status record"
+     }
+   }
+   ```
+
+   Inside Claude Code the status line shows the model and context usage.
+
+2. Show them in tmux. Add this after TPM is initialized in `~/.tmux.conf`, so the theme has already set
+   `status-right`:
+
+   ```tmux
+   run-shell "/absolute/path/to/tmux-claude-status/tmux-claude-status.tmux"
+   ```
+
+   With TPM, list it after your theme plugin instead:
+
+   ```tmux
+   set -g @plugin 'kanghyki/tmux-claude-status'
+   ```
+
+3. Reload: `tmux source-file ~/.tmux.conf`.
+
+The segment is prepended to `status-right` with a coloured marker. Options must be set before the plugin
+runs:
+
+```tmux
+set -g @claude-status-marker '▒'
+set -g @claude-status-marker-colour '#d97757'
+```
+
+`Claude --` means no limits have been recorded yet: send one message in Claude Code.
+
+## Use the CLI
+
+```sh
+./bin/tmux-claude-status
+./bin/tmux-claude-status --used
+./bin/tmux-claude-status --reset
+./bin/tmux-claude-status --json
+./bin/tmux-claude-status --strict
+```
+
+Environment variables: `TMUX_CLAUDE_STATUS_LABEL`, `TMUX_CLAUDE_STATUS_CACHE`.
+
+## Development
+
+```sh
+make check
+```
+
+See [docs/architecture.md](docs/architecture.md) for the design decisions and limits.
+
+## License
+
+MIT
