@@ -22,8 +22,14 @@ class FormattingTest(unittest.TestCase):
         weekly = datetime.fromtimestamp(NOW + 86400).strftime("%m/%d %H:%M")
         self.assertEqual(
             format_status(LIMITS, show_reset=True, now=NOW),
-            f"Claude 5h 75% {short} · 7d 40% {weekly}",
+            f"Claude 5h 75% ({short}) · 7d 40% ({weekly})",
         )
+
+    def test_five_hour_reset_tomorrow_includes_date(self):
+        now = datetime(2026, 9, 29, 23).timestamp()
+        reset_at = datetime(2026, 9, 30, 2).timestamp()
+        limits = {"five_hour": {"used_percentage": 25, "resets_at": reset_at}}
+        self.assertEqual(format_status(limits, show_reset=True, now=now), "Claude 5h 75% (09/30 02:00)")
 
     def test_past_reset_time_is_hidden(self):
         limits = {**LIMITS, "seven_day": {"used_percentage": 60, "resets_at": NOW - 1}}

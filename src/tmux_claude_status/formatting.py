@@ -49,8 +49,10 @@ def format_status(
             value = f"#[fg={tmux_colour(remaining)}]{value}#[default]"
         reset_at = window.get("resets_at") if show_reset and key in ("five_hour", "seven_day") else None
         if isinstance(reset_at, (int, float)) and reset_at > now:
-            reset_format = "%m/%d %H:%M" if key == "seven_day" else "%H:%M"
-            value += " " + datetime.fromtimestamp(reset_at).astimezone().strftime(reset_format)
+            reset_local = datetime.fromtimestamp(reset_at).astimezone()
+            date_needed = key == "seven_day" or reset_local.date() != datetime.fromtimestamp(now).astimezone().date()
+            reset_format = "%m/%d %H:%M" if date_needed else "%H:%M"
+            value += f" ({reset_local.strftime(reset_format)})"
         chunks.append(value)
 
     if not chunks:
