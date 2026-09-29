@@ -33,13 +33,13 @@ class CliTest(unittest.TestCase):
             "rate_limits": {"five_hour": {"used_percentage": 30, "resets_at": 4_000_000_000}},
         }
         self.assertEqual(run(["record"], json.dumps(session)), (0, "Opus · ctx 10%"))
-        self.assertEqual(run([]), (0, "Claude 5h 70% left"))
+        self.assertEqual(run([]), (0, "Claude 5h 70%"))
 
     def test_record_without_rate_limits_keeps_previous_cache(self):
         limits = {"rate_limits": {"seven_day": {"used_percentage": 50, "resets_at": 4_000_000_000}}}
         run(["record"], json.dumps(limits))
         run(["record"], json.dumps({"model": {"display_name": "Opus"}}))
-        self.assertEqual(run([]), (0, "Claude 7d 50% left"))
+        self.assertEqual(run([]), (0, "Claude 7d 50%"))
 
     def test_record_ignores_invalid_input(self):
         self.assertEqual(run(["record"], "not json"), (0, ""))

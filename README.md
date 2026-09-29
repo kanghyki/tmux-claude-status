@@ -3,7 +3,7 @@
 Show the remaining Claude Code quota in your tmux status line:
 
 ```text
-Claude 5h 75% left · 7d 40% left
+Claude 5h 75% · 7d 40%
 ```
 
 Claude Code passes subscription rate limits to its status line command. This tool runs as that command,
@@ -46,7 +46,7 @@ records the limits in a private cache, and renders them for tmux. It never reads
 3. Reload: `tmux source-file ~/.tmux.conf`.
 
 The segment is prepended to `status-right` with a coloured marker. When available, reset times appear
-beside each window in your local timezone: `5h … ↻HH:MM · 7d … ↻MM/DD HH:MM`. Options must be set
+beside each window in your local timezone: `5h 75% HH:MM · 7d 40% MM/DD HH:MM`. Options must be set
 before the plugin runs:
 
 ```tmux

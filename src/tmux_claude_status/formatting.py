@@ -44,13 +44,13 @@ def format_status(
         used = used_percent(window, now)
         remaining = round(max(0.0, min(100.0, 100.0 - used)))
         percent = round(used) if show_used else remaining
-        value = f"{name} {percent}% {'used' if show_used else 'left'}"
+        value = f"{name} {percent}%" + (" used" if show_used else "")
         if tmux_colours:
             value = f"#[fg={tmux_colour(remaining)}]{value}#[default]"
         reset_at = window.get("resets_at") if show_reset and key in ("five_hour", "seven_day") else None
         if isinstance(reset_at, (int, float)) and reset_at > now:
             reset_format = "%m/%d %H:%M" if key == "seven_day" else "%H:%M"
-            value += " ↻" + datetime.fromtimestamp(reset_at).astimezone().strftime(reset_format)
+            value += " " + datetime.fromtimestamp(reset_at).astimezone().strftime(reset_format)
         chunks.append(value)
 
     if not chunks:
