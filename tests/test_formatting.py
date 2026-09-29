@@ -1,4 +1,5 @@
 import unittest
+from datetime import datetime
 
 from tmux_claude_status.formatting import format_session, format_status, tmux_colour
 
@@ -15,6 +16,18 @@ class FormattingTest(unittest.TestCase):
 
     def test_used_status(self):
         self.assertEqual(format_status(LIMITS, show_used=True, now=NOW), "Claude 5h 25% used · 7d 60% used")
+
+    def test_reset_times_are_shown_beside_each_window(self):
+        short = datetime.fromtimestamp(NOW + 3600).strftime("%H:%M")
+        weekly = datetime.fromtimestamp(NOW + 86400).strftime("%m/%d %H:%M")
+        self.assertEqual(
+            format_status(LIMITS, show_reset=True, now=NOW),
+            f"Claude 5h 75% left ↻{short} · 7d 40% left ↻{weekly}",
+        )
+
+    def test_past_reset_time_is_hidden(self):
+        limits = {**LIMITS, "seven_day": {"used_percentage": 60, "resets_at": NOW - 1}}
+        self.assertNotIn("↻", format_status(limits, show_reset=True, now=NOW).split(" · ")[1])
 
     def test_window_past_reset_is_refilled(self):
         limits = {**LIMITS, "five_hour": {"used_percentage": 90, "resets_at": NOW - 1}}

@@ -47,16 +47,15 @@ def format_status(
         value = f"{name} {percent}% {'used' if show_used else 'left'}"
         if tmux_colours:
             value = f"#[fg={tmux_colour(remaining)}]{value}#[default]"
+        reset_at = window.get("resets_at") if show_reset and key in ("five_hour", "seven_day") else None
+        if isinstance(reset_at, (int, float)) and reset_at > now:
+            reset_format = "%m/%d %H:%M" if key == "seven_day" else "%H:%M"
+            value += " ↻" + datetime.fromtimestamp(reset_at).astimezone().strftime(reset_format)
         chunks.append(value)
 
     if not chunks:
         return f"{label} --"
-    rendered = f"{label} " + " · ".join(chunks)
-    five_hour = limits.get("five_hour")
-    reset_at = five_hour.get("resets_at") if show_reset and isinstance(five_hour, dict) else None
-    if isinstance(reset_at, (int, float)) and reset_at > now:
-        rendered += " ↻" + datetime.fromtimestamp(reset_at).astimezone().strftime("%H:%M")
-    return rendered
+    return f"{label} " + " · ".join(chunks)
 
 
 def format_session(session: dict[str, Any]) -> str:

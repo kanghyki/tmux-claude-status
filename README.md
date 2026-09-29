@@ -45,8 +45,9 @@ records the limits in a private cache, and renders them for tmux. It never reads
 
 3. Reload: `tmux source-file ~/.tmux.conf`.
 
-The segment is prepended to `status-right` with a coloured marker. Options must be set before the plugin
-runs:
+The segment is prepended to `status-right` with a coloured marker. When available, reset times appear
+beside each window in your local timezone: `5h … ↻HH:MM · 7d … ↻MM/DD HH:MM`. Options must be set
+before the plugin runs:
 
 ```tmux
 set -g @claude-status-marker '▒'

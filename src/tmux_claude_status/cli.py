@@ -22,7 +22,7 @@ def parser() -> argparse.ArgumentParser:
     )
     command.add_argument("--label", default=os.getenv("TMUX_CLAUDE_STATUS_LABEL", "Claude"))
     command.add_argument("--used", action="store_true", help="show used percent instead of remaining percent")
-    command.add_argument("--reset", action="store_true", help="show the 5-hour window reset time")
+    command.add_argument("--reset", action="store_true", help="show the 5-hour and 7-day window reset times")
     command.add_argument("--tmux-colors", action="store_true", help="emit tmux colour directives")
     command.add_argument("--json", action="store_true", help="print the cached rate limits")
     command.add_argument("--strict", action="store_true", help="fail instead of rendering an unavailable marker")

@@ -11,7 +11,7 @@ current_status=$(tmux show-option -gqv status-right)
 case "$current_status" in
     *tmux-claude-status*) ;;
     *)
-        claude_status="#('$plugin_dir/bin/tmux-claude-status' --tmux-colors)"
+        claude_status="#('$plugin_dir/bin/tmux-claude-status' --tmux-colors --reset)"
         badge="#[fg=$marker_colour]$marker#[default]"
         tmux set-option -g status-right "$badge $claude_status $current_status"
         ;;
