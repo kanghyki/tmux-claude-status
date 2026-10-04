@@ -3,11 +3,15 @@
 Show the remaining Claude Code quota in your tmux status line:
 
 ```text
-Claude 5h 75% · 7d 40%
+Claude 5h 75% · 7d 40% · Fable 89%
 ```
 
 Claude Code passes subscription rate limits to its status line command. This tool runs as that command,
 records the limits in a private cache, and renders them for tmux. It never reads your credentials.
+
+Per-model weekly limits such as Fable's are not in the status line input. While you use Claude Code,
+`record` asks Claude Code for them in the background (`claude -p`, at most every 5 minutes) and they
+appear after `7d`.
 
 ## Requirements
 
@@ -65,9 +69,11 @@ set -g @claude-status-marker-colour '#d97757'
 ./bin/tmux-claude-status --reset
 ./bin/tmux-claude-status --json
 ./bin/tmux-claude-status --strict
+./bin/tmux-claude-status refresh   # fetch per-model weekly limits now
 ```
 
-Environment variables: `TMUX_CLAUDE_STATUS_LABEL`, `TMUX_CLAUDE_STATUS_CACHE`.
+Environment variables: `TMUX_CLAUDE_STATUS_LABEL`, `TMUX_CLAUDE_STATUS_CACHE`, and
+`TMUX_CLAUDE_STATUS_CLAUDE` (the `claude` executable used by `refresh`, default `claude` on `PATH`).
 
 ## Development
 

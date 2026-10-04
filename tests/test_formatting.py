@@ -47,6 +47,16 @@ class FormattingTest(unittest.TestCase):
         limits = {"spend_limit": {"used_percentage": 130, "resets_at": NOW + 10}}
         self.assertEqual(format_status(limits, now=NOW), "Claude spend 0%")
 
+    def test_model_weekly_windows_follow_seven_day(self):
+        limits = {
+            **LIMITS,
+            "model_scoped": [{"name": "Fable", "used_percentage": 11, "resets_at": NOW + 86400}],
+            "spend_limit": {"used_percentage": 10, "resets_at": NOW + 10},
+        }
+        self.assertEqual(format_status(limits, now=NOW), "Claude 5h 75% · 7d 40% · Fable 89% · spend 90%")
+        weekly = datetime.fromtimestamp(NOW + 86400).strftime("%m/%d %H:%M")
+        self.assertTrue(format_status(limits, show_reset=True, now=NOW).endswith(f"Fable 89% ({weekly}) · spend 90%"))
+
     def test_tmux_thresholds_use_remaining_capacity(self):
         status = format_status(LIMITS, tmux_colours=True, now=NOW)
         self.assertIn("#[fg=green]5h 75%#[default]", status)

@@ -25,6 +25,9 @@ class CliTest(unittest.TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
         self.addCleanup(self.directory.cleanup)
+        refresh = patch("tmux_claude_status.cli.start_refresh")
+        self.start_refresh = refresh.start()
+        self.addCleanup(refresh.stop)
 
     def test_record_then_show(self):
         session = {
@@ -40,6 +43,22 @@ class CliTest(unittest.TestCase):
         run(["record"], json.dumps(limits))
         run(["record"], json.dumps({"model": {"display_name": "Opus"}}))
         self.assertEqual(run([]), (0, "Claude 7d 50%"))
+
+    def test_record_with_rate_limits_starts_model_refresh(self):
+        run(["record"], json.dumps({"model": {"display_name": "Opus"}}))
+        self.start_refresh.assert_not_called()
+        run(["record"], json.dumps({"rate_limits": {"seven_day": {"used_percentage": 50}}}))
+        self.start_refresh.assert_called_once()
+
+    def test_refresh_then_show_model_windows(self):
+        windows = [{"name": "Fable", "used_percentage": 11, "resets_at": 4_000_000_000}]
+        run(["record"], json.dumps({"rate_limits": {"seven_day": {"used_percentage": 50, "resets_at": 4_000_000_000}}}))
+        with patch("tmux_claude_status.cli.fetch_model_limits", return_value=windows):
+            self.assertEqual(run(["refresh"]), (0, ""))
+        self.assertEqual(run([]), (0, "Claude 7d 50% · Fable 89%"))
+        with patch("tmux_claude_status.cli.fetch_model_limits", return_value=None), patch("sys.stderr", io.StringIO()):
+            self.assertEqual(run(["refresh"])[0], 1)
+        self.assertEqual(run([]), (0, "Claude 7d 50% · Fable 89%"))
 
     def test_record_ignores_invalid_input(self):
         self.assertEqual(run(["record"], "not json"), (0, ""))

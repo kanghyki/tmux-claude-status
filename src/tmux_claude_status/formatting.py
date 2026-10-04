@@ -6,8 +6,19 @@ import time
 from datetime import datetime
 from typing import Any
 
-# Claude Code status line `rate_limits` keys, in display order.
-WINDOWS = (("five_hour", "5h"), ("seven_day", "7d"), ("spend_limit", "spend"))
+
+def windows(limits: dict[str, Any]) -> list[tuple[str, Any, str | None]]:
+    """(name, window, reset style) in display order: the status line windows with per-model weekly ones
+    (`model_scoped`, from `refresh`) after 7d. A "time" reset adds the date only when it is another day."""
+    rows: list[tuple[str, Any, str | None]] = [
+        ("5h", limits.get("five_hour"), "time"),
+        ("7d", limits.get("seven_day"), "date"),
+    ]
+    scoped = limits.get("model_scoped")
+    if isinstance(scoped, list):
+        rows += [(w["name"], w, "date") for w in scoped if isinstance(w, dict) and isinstance(w.get("name"), str)]
+    rows.append(("spend", limits.get("spend_limit"), None))
+    return rows
 
 
 def used_percent(window: dict[str, Any], now: float) -> float:
@@ -37,8 +48,7 @@ def format_status(
 ) -> str:
     now = time.time() if now is None else now
     chunks: list[str] = []
-    for key, name in WINDOWS:
-        window = limits.get(key)
+    for name, window, reset_style in windows(limits):
         if not isinstance(window, dict):
             continue
         used = used_percent(window, now)
@@ -47,10 +57,10 @@ def format_status(
         value = f"{name} {percent}%" + (" used" if show_used else "")
         if tmux_colours:
             value = f"#[fg={tmux_colour(remaining)}]{value}#[default]"
-        reset_at = window.get("resets_at") if show_reset and key in ("five_hour", "seven_day") else None
+        reset_at = window.get("resets_at") if show_reset and reset_style else None
         if isinstance(reset_at, (int, float)) and reset_at > now:
             reset_local = datetime.fromtimestamp(reset_at).astimezone()
-            date_needed = key == "seven_day" or reset_local.date() != datetime.fromtimestamp(now).astimezone().date()
+            date_needed = reset_style == "date" or reset_local.date() != datetime.fromtimestamp(now).astimezone().date()
             reset_format = "%m/%d %H:%M" if date_needed else "%H:%M"
             value += f" ({reset_local.strftime(reset_format)})"
         chunks.append(value)

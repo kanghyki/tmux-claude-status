@@ -9,6 +9,7 @@ import sys
 
 from .cache import cache_path, read_cache, write_cache
 from .formatting import format_session, format_status
+from .models import fetch_model_limits, model_cache_path, start_refresh
 
 
 def parser() -> argparse.ArgumentParser:
@@ -16,9 +17,12 @@ def parser() -> argparse.ArgumentParser:
     command.add_argument(
         "command",
         nargs="?",
-        choices=("show", "record"),
+        choices=("show", "record", "refresh"),
         default="show",
-        help="show: render the cached limits (default); record: run as the Claude Code statusLine command",
+        help=(
+            "show: render the cached limits (default); record: run as the Claude Code statusLine command; "
+            "refresh: fetch per-model weekly limits such as Fable (record starts it in the background)"
+        ),
     )
     command.add_argument("--label", default=os.getenv("TMUX_CLAUDE_STATUS_LABEL", "Claude"))
     command.add_argument("--used", action="store_true", help="show used percent instead of remaining percent")
@@ -43,6 +47,7 @@ def record(stdin: str) -> str:
             write_cache(cache_path(), limits)
         except OSError:
             pass
+        start_refresh()
     return format_session(session)
 
 
@@ -54,6 +59,14 @@ def main(argv: list[str] | None = None) -> int:
         print(record(sys.stdin.read()))
         return 0
 
+    if args.command == "refresh":
+        windows = fetch_model_limits()
+        if windows is None:
+            print("tmux-claude-status: Claude Code returned no usage data", file=sys.stderr)
+            return 1
+        write_cache(model_cache_path(), {"model_scoped": windows})
+        return 0
+
     cached = read_cache(cache_path())
     if cached is None:
         if args.strict:
@@ -63,6 +76,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     limits, recorded_at = cached
+    model_cached = read_cache(model_cache_path())
+    if model_cached is not None:
+        limits = {**limits, **model_cached[0]}
     if args.json:
         print(json.dumps({"recordedAt": recorded_at, "rateLimits": limits}, ensure_ascii=False, sort_keys=True))
     else:
